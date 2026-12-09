@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "kampact-campus-2026",
+    "redirects": [
+      {"source": "/", "destination": "https://kampact.web.app/", "type": 302},
+      {"regex": "^/(?P<path>[^_].*|_[^_].*|__[^/].*|_|__)$", "destination": "https://kampact.web.app/:path", "type": 302}
+    ]
+  }
+}

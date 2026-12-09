@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function profile() { return get(/databases/$(database)/documents/memberships/$(request.auth.uid)).data; }
+    function verified() { return request.auth != null && request.auth.token.email_verified == true
+      && (!('invitedEmail' in request.auth.token) || request.auth.token.invitedEmail == request.auth.token.email); }
+    function active() { return verified() && profile().active == true; }
+    // Only operator-reviewed editorial copies can be stored in this collection.
+    match /publicIdeas/{id} { allow read: if true; }
+    match /enrollmentPolicy/current { allow get: if true; }
+    // Only one configured inbox can be contacted. The worker resolves its address privately.
+    match /mailboxVerification/current {
+      function valid() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/enrollmentPolicy/current).data;
+        return p.mode == 'mailbox' && d.inbox == p.inboxDigest
+          && d.keys().hasOnly(['id','inbox','lang','at','count','state'])
+          && d.id.matches('[a-f0-9-]{36}') && d.lang in ['ru','kk','en']
+          && d.at == request.time && d.state == 'pending' && d.count is int && d.count <= 5;
+      }
+      allow get: if true;
+      allow create: if valid() && request.resource.data.count == 1;
+      allow update: if valid() && request.time >= resource.data.at + duration.value(5,'m')
+        && request.resource.data.count == (resource.data.at.date() == request.time.date() ? resource.data.count + 1 : 1);
+    }
+    match /testMailboxRequests/{key} {
+      function approved(){return key.matches('[a-f0-9]{64}') && exists(/databases/$(database)/documents/testMailboxes/$(key));}
+      function valid() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/enrollmentPolicy/current).data;
+        return p.mode == 'testers' && d.inbox == key && approved()
+          && d.keys().hasOnly(['id','inbox','lang','at','count','state'])
+          && d.id.matches('[a-f0-9-]{36}') && d.lang in ['ru','kk','en']
+          && d.at == request.time && d.state == 'pending' && d.count is int && d.count <= 5;
+      }
+      allow get: if approved();
+      allow create: if valid() && request.resource.data.count == 1;
+      allow update: if valid() && request.time >= resource.data.at + duration.value(5,'m')
+        && request.resource.data.count == (resource.data.at.date() == request.time.date() ? resource.data.count + 1 : 1);
+    }
+    match /mailboxTickets/{id} {
+      allow get: if id.matches('[a-f0-9]{64}') && resource.data.until > request.time;
+      allow delete: if verified() && request.auth.uid == resource.data.uid;
+    }
+    match /studentApplications/{uid} {
+      function policy() { return get(/databases/$(database)/documents/enrollmentPolicy/current).data; }
+      function self() { return request.auth != null && request.auth.uid == uid; }
+      allow get: if self();
+      allow create: if self() && request.auth.token.firebase.sign_in_provider == 'password'
+        && !('enrollment' in request.auth.token) && policy().project == request.auth.token.aud
+        && (policy().mode == 'students' || (policy().mode == 'testers' && verified()
+          && request.auth.token.get('testRegistration', false) == true
+          && get(/databases/$(database)/documents/testMailboxes/$(request.auth.token.testInbox)).data.uid == uid) || (policy().mode == 'mailbox'
+          && verified() && request.auth.token.get('testRegistration', false) == true
+          && request.auth.token.invitedEmail == request.auth.token.email))
+        && request.resource.data.keys().hasOnly(['name','lastName','campus','university','version','at'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 50
+        && request.resource.data.lastName is string && request.resource.data.lastName.size() > 0 && request.resource.data.lastName.size() <= 50
+        && (policy().get('openCampus', '') == '' || (policy().mode == 'students'
+          && request.resource.data.campus == policy().openCampus
+          && request.resource.data.university is string
+          && request.resource.data.university.size() > 0 && request.resource.data.university.size() <= 140))
+        && request.resource.data.campus in policy().campuses && request.resource.data.version == policy().termsVersion
+        && request.resource.data.at == request.time;
+    }
+    match /enrollmentRequests/{uid} {
+      function self() {return request.auth != null && request.auth.uid == uid && request.auth.token.enrollment == 'demo-v2';}
+      allow get: if self();
+      allow create: if self() && request.resource.data.keys().hasOnly(['proof','firstName','lastName','campus','state'])
+        && request.resource.data.proof.matches('[a-f0-9]{64}') && request.resource.data.state == 'pending'
+        && request.resource.data.campus == request.auth.token.campus
+        && request.resource.data.firstName is string && request.resource.data.firstName.size() <= 50
+        && request.resource.data.lastName is string && request.resource.data.lastName.size() <= 50;
+    }
+    match /campusRequests/{id} {
+      function bootstrap(data) {
+        return data.path == '/api/session' && data.method == 'GET' && data.campus == '' && data.role == '';
+      }
+      function openEnrollment() {
+        let settings = get(/databases/$(database)/documents/enrollmentPolicy/current).data;
+        return settings.mode == 'students' && settings.get('openCampus', '') == 'demo-defense'
+          && settings.project == request.auth.token.aud;
+      }
+      function mine(data) {
+        return verified() && data.uid == request.auth.uid && data.authTime == request.auth.token.auth_time
+          && ((bootstrap(data) && (active() || openEnrollment())) ||
+            (active() && data.campus == profile().campus && data.role == profile().role));
+      }
+      function authorizedReply(data) {
+        return mine(data) && request.time < data.created + duration.value(120,'s')
+          && (data.state != 'done' || !('campusStamp' in data)
+              || get(/databases/$(database)/documents/campusSignals/$(data.campus)).data.at == data.campusStamp);
+      }
+      allow create: if id.matches('[a-f0-9-]{36}') && mine(request.resource.data)
+        && request.resource.data.keys().hasOnly(['uid','authTime','campus','role','method','path','state','created','body','parts'])
+        && request.resource.data.created == request.time && request.resource.data.state == 'pending'
+        && request.resource.data.body is bytes && request.resource.data.body.size() <= 24576
+        && request.resource.data.parts is int && request.resource.data.parts >= 0
+        && (request.resource.data.parts == 0 || request.resource.data.body.size() == 0)
+        && ((request.resource.data.method == 'GET' && request.resource.data.parts == 0 && request.resource.data.body.size() == 0
+              && request.resource.data.path.matches('/api/(session|list|global|threshold|personal|material/[a-zA-Z0-9_-]{1,128}/[0-2])'))
+          || (request.resource.data.method == 'POST'
+              && ((request.resource.data.path == '/api/commands' && request.resource.data.parts <= 8)
+                || (request.resource.data.path == '/api/personal' && request.resource.data.parts <= 38))));
+      allow get: if authorizedReply(resource.data);
+      match /input/{index} {
+        function parentAfter() {return getAfter(/databases/$(database)/documents/campusRequests/$(id)).data;}
+        allow create: if !exists(/databases/$(database)/documents/campusRequests/$(id))
+          && mine(parentAfter()) && parentAfter().state == 'pending' && index.matches('(0|[1-9][0-9]?)')
+          && int(index) < parentAfter().parts && request.resource.data.keys().hasOnly(['bytes'])
+          && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 196608;
+      }
+      match /output/{index} {
+        allow get: if authorizedReply(get(/databases/$(database)/documents/campusRequests/$(id)).data);
+      }
+    }
+    match /campusSignals/{campus} {
+      allow get: if verified() && profile().campus == campus && profile().active == true;
+    }
+    match /personalSignals/{uid} {
+      allow get: if verified() && request.auth.uid == uid && profile().active == true && profile().role == 'student';
+    }
+    match /globalSignals/current {
+      allow get: if verified() && profile().active == true && profile().role != 'business';
+    }
+    match /{path=**} { allow read, write: if false; }
+  }
+}

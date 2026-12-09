@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" fill="none" aria-label="Conceptual courtyard study layout">
+  <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#b8b6a8"/></pattern><g id="desk"><rect x="-43" y="-22" width="86" height="44" rx="5" fill="#e0ddc9" stroke="#45463d" stroke-width="2"/><path d="M-27-28h18m16 0h19M-27 28h18m16 0h19" stroke="#55564d" stroke-width="5" stroke-linecap="round"/></g></defs>
+  <path fill="#f4f2e8" d="M0 0h560v330H0z"/><path fill="url(#grid)" d="M16 16h528v298H16z"/>
+  <path d="M41 44h479v192H41z" fill="#f1f0e6" stroke="#45463d" stroke-width="2"/><path d="M64 63h432v150H64z" stroke="#8e8c7a" stroke-dasharray="6 5"/>
+  <use href="#desk" transform="translate(171 139) rotate(-8)"/><use href="#desk" transform="translate(370 139) rotate(-8)"/>
+  <path d="M43 269h451m-11-7 14 7-14 7" stroke="#ac442a" stroke-width="3" stroke-linecap="round"/><path d="M42 289h477" stroke="#67685e"/>
+  <g fill="#45463d" font-family="monospace" font-size="13"><text x="63" y="91">A</text><text x="474" y="91">B</text><text x="41" y="31">KAMPACT / STUDY 01</text><text x="41" y="310">CONCEPT</text></g>
+</svg>

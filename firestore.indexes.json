@@ -1,0 +1,35 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "chunks",
+      "fieldPath": "bytes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "parts",
+      "fieldPath": "value",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "campusRequests",
+      "fieldPath": "body",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "campusRequests",
+      "fieldPath": "reply",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "output",
+      "fieldPath": "bytes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "input",
+      "fieldPath": "bytes",
+      "indexes": []
+    }
+  ]
+}

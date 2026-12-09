@@ -1,0 +1,63 @@
+.impact-evidence,.practice-route,.evidence-desk,.proposal-proof {min-width:0;overflow-wrap:anywhere}
+.impact-evidence {padding:clamp(18px,2.5vw,30px);background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:var(--radius-field)}
+.impact-evidence header>small,.print-file>small,.guided-demo small {font:500 .73rem/1.45 'IBM Plex Mono',monospace;letter-spacing:.04em;color:var(--secondary)}
+.impact-evidence h3,.impact-evidence h2 {margin:5px 0 12px;line-height:1.25;text-wrap:pretty}
+.impact-evidence p {margin:10px 0;color:var(--secondary);max-width:76ch}
+.compare-values,.signal-foot,.operation-facts {display:flex;flex-wrap:wrap;margin:15px 0;gap:12px 20px}
+.compare-values {border-block:1px solid var(--edge);gap:0}
+.compare-values>div {flex:1 1 120px;padding:14px 12px 14px 0;min-width:0}
+.compare-values dt,.signal-foot dt,.operation-facts dt,.demand-sheet>small,.practice-route>small {color:var(--secondary);font-size:.82rem}
+.compare-values dd {font:500 clamp(17px,2.1vw,27px)/1.3 'IBM Plex Mono',monospace;letter-spacing:-.055em;margin:6px 0 0}
+.compare-values>div:last-child dd,.rec-reason {color:var(--accent-ink)}
+.compare-sheet .field-note {border-inline-start:2px solid var(--ink);padding-inline-start:12px;color:var(--ink)}
+.measure-period {font-size:.83rem}
+.signal-readings {margin:14px 0}
+.signal-readings>div {display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(65px,1fr);align-items:center;gap:12px;padding:7px 0}
+.signal-readings dd {display:flex;gap:12px;align-items:center;margin:0}
+.signal-readings b,.signal-foot dd,.my-impact b {font-variant-numeric:tabular-nums}
+.signal-readings b {min-width:2ch;text-align:end}
+.signal-track {display:block;height:5px;flex:1;background:var(--edge);border-radius:2px;overflow:hidden}
+.signal-track i {height:100%;display:block;background:var(--ink);transition:width .18s ease-out}
+.signal-foot,.operation-facts {border-top:1px solid var(--edge);padding-top:12px}
+.signal-foot>div,.operation-facts>div {flex:1 1 125px;min-width:0}
+.signal-foot dd,.operation-facts dd {margin:4px 0 0;font-weight:600}
+.evidence-desk>label {display:grid;gap:6px;font-weight:600;margin-bottom:14px}
+.evidence-desk select,.decision-list select {max-width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--edge);padding:9px;border-radius:4px}
+.evidence-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;align-items:start}
+.impact-evidence+.impact-evidence,.global-case>.impact-evidence,.global-case>.practice-route {margin-block:16px}
+.evidence-pair>.impact-evidence {margin:0}
+.decision-list .section-rule {align-items:center;gap:8px;flex-wrap:wrap}
+.practice-route {border-top:1px solid var(--edge);padding-top:14px}
+.route-origin,.practice-route li {display:flex;align-items:center;gap:10px}
+.route-origin>svg,.practice-route li>svg {color:var(--accent-ink);flex:none}
+.practice-route ul {list-style:none;padding:0;margin:0}
+.practice-route li>svg {width:42px;align-self:stretch;min-height:40px}
+.practice-route li>div {padding-block:5px}
+.practice-route small,.practice-route p {display:block;color:var(--secondary);font-size:.83rem}
+.practice-route p {margin:8px 0 0 34px}
+@media(prefers-reduced-motion:no-preference){.route-branch{stroke-dasharray:90;animation:draw-adoption .28s ease-out}@keyframes draw-adoption{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}}
+.my-impact summary,.impact-zero {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--edge)}
+.my-impact summary {cursor:pointer;list-style:none}.my-impact summary::-webkit-details-marker {display:none}
+.my-impact summary span::after {content:' +';color:var(--accent-ink);font-family:monospace}.my-impact details[open] summary span::after {content:' −'}
+.my-impact summary:hover,.my-impact summary:focus-visible {background:var(--surface)}
+.my-impact .activity {padding-inline:12px}.impact-zero {color:var(--secondary)}
+.guide-entry {margin:0 14px 12px}.guided-demo,.proposal-proof article {border-top:1px solid var(--edge);margin-top:12px;padding-top:12px}.guided-demo summary {cursor:pointer}.guided-demo nav {display:flex;gap:8px;margin-top:12px}
+.about-notes {display:grid;gap:12px}.about-notes li+li {margin-top:8px}
+.proposal-proof {padding:10px 0}.proposal-proof article p,.print-file dd {white-space:pre-line}
+.print-file {display:none}
+@media(max-width:600px){.compare-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.compare-values>div {padding-right:6px}.compare-values dt{font-size:.75rem}.signal-readings dt{font-size:.88rem}.idea-page-title .dossier-tools {display:flex;flex-wrap:wrap;gap:6px}.operation-facts{gap:8px}.decision-list select{width:100%}}
+@media(prefers-reduced-motion:reduce){.signal-track i{transition:none}}
+@page {size:A4;margin:16mm}
+@media print {
+  html:has(.print-file),body:has(.print-file){margin:0!important;padding:0!important;background:white!important;color:#171717!important;overflow:visible!important;height:auto!important;color-scheme:light}
+  body:has(.print-file)>:not(.print-file){display:none!important}
+  .print-file {display:block!important;color:#171717;--ink:#171717;--paper:white;--edge:#c6c6bf;--secondary:#444;--accent-ink:#883522;font:10pt/1.45 'Manrope Variable',Arial,sans-serif;overflow-wrap:anywhere}
+  .print-file>header {display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid;padding-bottom:7pt;margin-bottom:6pt}
+  .print-file .wordmark {font-size:24pt;letter-spacing:-.07em;color:#171717}.print-file .wordmark span{color:#883522}.print-file .short-decision-log{break-inside:avoid}
+  .print-file h1{font-size:22pt;line-height:1.15;margin:12pt 0}.print-file h2{font-size:14pt}.print-file h3{font-size:12pt}
+  .print-file h1,.print-file h2,.print-file h3,.print-file section>header {break-after:avoid}
+  .print-file>dl>div {display:grid;grid-template-columns:37mm 1fr;padding:4pt 0;border-bottom:1px solid #deded9;gap:8pt}
+  .print-file>dl dt {font-size:9pt;color:#444}.print-file>dl dd{margin:0}
+  .print-file .impact-evidence{padding:9pt;margin:12pt 0}.print-file .compare-values,.print-file .stamp-imprint{break-inside:avoid}
+  .print-file p,.print-file dd {widows:2;orphans:2}.print-file .impact-stamp{break-inside:avoid}.print-file a{display:none}
+}

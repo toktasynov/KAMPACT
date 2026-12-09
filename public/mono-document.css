@@ -1,0 +1,10 @@
+:root {color-scheme:light;--paper:#f9f9f7;--ink:#191919;--muted:#60605c;--rule:#d9d9d3;--accent:#bf3c23}
+:root[data-theme=dark]{color-scheme:dark;--paper:#141414;--ink:#f2f2f0;--muted:#aaa9a4;--rule:#373734;--accent:#f06445}
+body{margin:0;background:var(--paper);color:var(--ink);font:480 16px/1.6 'Manrope Variable',system-ui,sans-serif}
+main{max-width:42rem;margin:clamp(24px,8vh,88px) auto;padding:0 max(20px,env(safe-area-inset-left))}
+.brand-mark{padding-bottom:16px;border-bottom:1px solid var(--rule);font-size:31px;font-weight:800;letter-spacing:-.069em}
+.brand-mark span{color:var(--accent)}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.043em;line-height:1.15}
+p{color:var(--muted)}a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+button{color:var(--paper);background:var(--ink);padding:9px 15px;border:0;border-radius:4px;font:inherit;min-height:44px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
